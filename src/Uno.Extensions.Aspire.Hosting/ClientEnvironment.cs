@@ -36,6 +36,7 @@ internal static class ClientEnvironment
 	internal static async Task WriteAsync(
 		UnoHeadResource head,
 		Func<BakePlan, BakePlan> forHead,
+		IReadOnlyCollection<KeyValuePair<string, string>> addedVariables,
 		DistributedApplicationExecutionContext executionContext,
 		ILogger logger,
 		CancellationToken cancellationToken)
@@ -57,6 +58,17 @@ internal static class ClientEnvironment
 			return (Name: name, Unprocessed: (object?)unprocessed, Processed: processed);
 		});
 		var plan = forHead(BakedEnvironment.Plan(environment, head.ClientEnvironmentNames));
+		if (addedVariables.Count > 0)
+		{
+			var variables = new SortedDictionary<string, string>(plan.Variables.ToDictionary(), StringComparer.Ordinal);
+			foreach (var (name, value) in addedVariables)
+			{
+				variables[name] = value;
+			}
+
+			plan = plan with { Variables = variables };
+		}
+
 		BakedEnvironment.Write(head.Name, BakedEnvironment.ValuesPath(head), BakedEnvironment.CreateValues(head.Name, plan.Variables));
 		LogPlan(logger, head.Name, plan);
 	}

@@ -47,4 +47,9 @@ public abstract class UnoHeadResource : ExecutableResource
 	/// Names of variables written into the app whatever their value, for a head whose environment is written into the app.
 	/// </summary>
 	internal HashSet<string> ClientEnvironmentNames { get; } = new(StringComparer.Ordinal);
+
+	/// <summary>
+	/// Names the head's telemetry destination for the dev server; new for every run of the AppHost.
+	/// </summary>
+	internal string TelemetryRelayId { get; } = Guid.NewGuid().ToString("N");
 }
